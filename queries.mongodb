@@ -1,0 +1,38 @@
+use ("sportsDB")
+
+//  Show all players
+db.cricketTeam.find().pretty()
+
+//  Show only batsmen
+db.cricketTeam.find(
+  { role: "Batsman" },
+  { _id: 0, name: 1, matches: 1, runs: 1 }
+)
+
+//  Players with more than 1000 runs
+db.cricketTeam.find(
+  { runs: { $gt: 1000 } },
+  { _id: 0, name: 1, runs: 1 }
+)
+
+//  Player with most wickets
+db.cricketTeam.find()
+  .sort({ wickets: -1 })
+  .limit(1)
+  .pretty()
+
+// Average runs across all players
+db.cricketTeam.aggregate([
+  { $group: { _id: null, avg_runs: { $avg: "$runs" } } }
+])
+
+// Group players by role and count them
+db.cricketTeam.aggregate([
+  { $group: { _id: "$role", total_players: { $sum: 1 } } }
+])
+
+// Top scorer (highest runs)
+db.cricketTeam.find()
+  .sort({ runs: -1 })
+  .limit(1)
+  .pretty()
